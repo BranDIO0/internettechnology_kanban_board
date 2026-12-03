@@ -22,21 +22,40 @@ function createError(message) {
   };
 }
 
-/**
- * Erzeugt eine neue Kanban-Board-Instanz mit Beispielaufgaben im Arbeitsspeicher.
- */
-export function createBoard() {
-  // Mindestens drei Beispielaufgaben beim Serverstart (Anforderung Teilaufgabe 1)
-  const tasks = [
-    { id: 1, title: "Protokoll lesen", column: "done" },
-    { id: 2, title: "WebSocket-Server aufsetzen", column: "doing" },
-    { id: 3, title: "Karten verschieben", column: "doing" },
-    { id: 4, title: "Mit zwei Browsern testen", column: "todo" },
-  ];
+// Beispielaufgaben für den Erststart (mindestens drei laut Teilaufgabe 1)
+const DEFAULT_TASKS = [
+  { id: 1, title: "Protokoll lesen", column: "done" },
+  { id: 2, title: "WebSocket-Server aufsetzen", column: "doing" },
+  { id: 3, title: "Karten verschieben", column: "doing" },
+  { id: 4, title: "Mit zwei Browsern testen", column: "todo" },
+];
 
-  // Fortlaufende ID für neue Aufgaben und Versionszähler für Zustandsänderungen
-  let nextId = 5;
-  let version = 1;
+/**
+ * Erzeugt eine neue Kanban-Board-Instanz im Arbeitsspeicher.
+ * Optional kann ein gespeicherter Zustand (aus src/storage.mjs) übergeben werden.
+ */
+export function createBoard(initialState = null) {
+  const tasks = initialState
+    ? initialState.tasks.map((task) => ({ ...task }))
+    : DEFAULT_TASKS.map((task) => ({ ...task }));
+
+  // Sicherstellen, dass nextId immer größer als jede vorhandene Task-ID ist
+  const maxExistingId = tasks.reduce((max, task) => Math.max(max, task.id), 0);
+  let nextId = initialState
+    ? Math.max(initialState.nextId, maxExistingId + 1)
+    : maxExistingId + 1;
+  let version = initialState ? initialState.version : 1;
+
+  /**
+   * Liefert einen serialisierbaren Schnappschuss für die Persistenz (JSON-Datei).
+   */
+  function getSnapshot() {
+    return {
+      tasks: tasks.map((task) => ({ ...task })),
+      nextId,
+      version,
+    };
+  }
 
   /**
    * Liefert die initiale Zustandsnachricht für einen neu verbundenen Client.
@@ -165,6 +184,7 @@ export function createBoard() {
 
   return {
     getInitMessage,
+    getSnapshot,
     handleMessage,
   };
 }

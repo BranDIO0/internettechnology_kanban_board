@@ -12,13 +12,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, WebSocket } from "ws";
 import { createBoard } from "./src/board.mjs";
+import { createStorage } from "./src/storage.mjs";
 
 // Port aus Umgebungsvariable PORT oder Standard 3000
 const PORT = Number(process.env.PORT ?? 3000);
 
-// Absoluter Pfad zum public/-Ordner (unabhängig vom aktuellen Arbeitsverzeichnis)
+// Absoluter Pfad zum public/-Ordner und zur JSON-Speicherdatei
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
+const DATA_FILE = process.env.BOARD_FILE ?? path.join(__dirname, "data", "board.json");
 
 // Zuordnung von Dateiendungen zu HTTP Content-Type-Headern
 const MIME_TYPES = {
@@ -35,8 +37,10 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
 };
 
-// Zentraler Zustand des Kanban-Boards (Single Source of Truth im Arbeitsspeicher)
-const board = createBoard();
+// Persistenz-Adapter laden und zentralen Board-Zustand initialisieren
+const storage = createStorage(DATA_FILE);
+const savedState = await storage.loadState();
+const board = createBoard(savedState);
 
 /**
  * Liefert statische Dateien aus dem Ordner public/ aus.
@@ -147,6 +151,8 @@ wss.on("connection", (ws) => {
 
     if (result.type === "broadcast") {
       broadcastJson(result.payload);
+      // Geänderten Board-Zustand direkt in data/board.json sichern
+      storage.saveState(board.getSnapshot());
     } else if (result.type === "error") {
       // Fehler gehen laut Protokoll ausschließlich an den Absender
       sendJson(ws, result.payload);
