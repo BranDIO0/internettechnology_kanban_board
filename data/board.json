@@ -1,0 +1,31 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Protokoll lesen",
+      "column": "done"
+    },
+    {
+      "id": 2,
+      "title": "WebSocket-Server aufsetzen",
+      "column": "doing"
+    },
+    {
+      "id": 3,
+      "title": "Karten verschieben",
+      "column": "doing"
+    },
+    {
+      "id": 4,
+      "title": "Mit zwei Browsern testen",
+      "column": "todo"
+    },
+    {
+      "id": 5,
+      "title": "Test",
+      "column": "todo"
+    }
+  ],
+  "nextId": 6,
+  "version": 5
+}

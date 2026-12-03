@@ -27,6 +27,25 @@
   --radius-md: 10px;
 }
 
+/* Darkmode-Farbvariablen (aktiv über data-theme="dark" am <html>-Element) */
+:root[data-theme="dark"] {
+  --color-navy: #0f1f3d;
+  --color-navy-hover: #1c3563;
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-text: #f1f5f9;
+  --color-muted: #94a3b8;
+
+  --col-todo-bg: #172554;
+  --col-doing-bg: #422006;
+  --col-done-bg: #052e16;
+
+  --color-error: #fca5a5;
+  --color-error-bg: #450a0a;
+  --color-error-border: #991b1b;
+}
+
 /* Basis-Reset */
 *,
 *::before,
@@ -87,6 +106,31 @@ body {
   margin: 0.15rem 0 0;
   font-size: 0.85rem;
   color: #cbd5e1;
+}
+
+/* Steuerung im Header (Darkmode-Button + Status-Badge) */
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1rem;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
 /* Verbindungsstatus im Header */

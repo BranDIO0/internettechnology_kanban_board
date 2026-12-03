@@ -25,6 +25,7 @@ const createBtn = document.getElementById("create-btn");
 const statusBadgeEl = document.getElementById("connection-status");
 const statusTextEl = document.getElementById("status-text");
 const feedbackEl = document.getElementById("feedback");
+const themeToggleBtn = document.getElementById("theme-toggle");
 
 // Karten-Container und Zähler je Spalte einmalig zuordnen
 const columnLists = Object.fromEntries(
@@ -604,5 +605,33 @@ boardEl.addEventListener("drop", (event) => {
   sendCommand({ cmd: "move", id, column: targetColumn });
 });
 
+/* ==========================================================================
+   6. Darkmode-Umschalter (speichert Auswahl in localStorage)
+   ========================================================================== */
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+  if (themeToggleBtn) {
+    themeToggleBtn.textContent = isDark ? "☀️" : "🌙";
+    themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+    themeToggleBtn.title = isDark ? "In den Hellmodus wechseln" : "In den Darkmode wechseln";
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("kanban-theme");
+  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved ?? (prefersDark ? "dark" : "light"));
+
+  themeToggleBtn?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("kanban-theme", next);
+    applyTheme(next);
+  });
+}
+
 // Anwendung starten
+initTheme();
 connect();
