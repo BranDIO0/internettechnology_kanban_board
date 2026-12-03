@@ -11,6 +11,7 @@
 
 const COLUMNS = ["todo", "doing", "done"];
 const MAX_TITLE_LENGTH = 100;
+const WIP_LIMIT_DOING = 3;
 
 // Abstände für das automatische Neuverbinden nach einem Verbindungsabbruch
 const RECONNECT_BASE_MS = 1000;
@@ -124,14 +125,22 @@ function updateCardButtons(card, column) {
 }
 
 /**
- * Zählt die Karten in allen drei Spalten und aktualisiert die Badges.
+ * Zählt die Karten in allen drei Spalten, aktualisiert die Badges und hebt
+ * "In Progress" hervor, sobald das WIP-Limit erreicht ist.
  */
 function updateCounts() {
   for (const col of COLUMNS) {
     const list = columnLists[col];
     const badge = countBadges[col];
-    if (list && badge) {
-      badge.textContent = String(list.children.length);
+    if (!list || !badge) continue;
+
+    const count = list.children.length;
+    if (col === "doing") {
+      badge.textContent = `${count} / ${WIP_LIMIT_DOING}`;
+      const columnEl = list.closest(".column");
+      columnEl?.classList.toggle("is-wip-full", count >= WIP_LIMIT_DOING);
+    } else {
+      badge.textContent = String(count);
     }
   }
 }

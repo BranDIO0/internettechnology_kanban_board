@@ -213,6 +213,17 @@ body {
 
 .column-doing {
   background-color: var(--col-doing-bg);
+  border: 2px solid transparent;
+}
+
+/* Visueller Hinweis, wenn das WIP-Limit (3 Aufgaben) in "In Progress" erreicht ist */
+.column-doing.is-wip-full {
+  border-color: var(--color-warn);
+}
+
+.column-doing.is-wip-full .column-count {
+  background-color: var(--color-warn);
+  color: #ffffff;
 }
 
 .column-done {

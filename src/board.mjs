@@ -12,6 +12,9 @@ export const VALID_COLUMNS = ["todo", "doing", "done"];
 // Maximale Länge eines Aufgabentitels nach trim()
 const MAX_TITLE_LENGTH = 100;
 
+// WIP-Limit: Höchstens drei Aufgaben gleichzeitig in "In Progress" ("doing")
+export const WIP_LIMIT_DOING = 3;
+
 /**
  * Hilfsfunktion für einheitliche Fehler-Antworten an den Absender.
  */
@@ -151,6 +154,16 @@ export function createBoard(initialState = null) {
     // Protokollregel: Ein move in dieselbe Spalte bewirkt nichts (kein Broadcast, kein Fehler)
     if (task.column === message.column) {
       return { type: "noop" };
+    }
+
+    // WIP-Limit für "In Progress": höchstens 3 Aufgaben gleichzeitig erlaubt
+    if (message.column === "doing") {
+      const doingCount = tasks.filter((entry) => entry.column === "doing").length;
+      if (doingCount >= WIP_LIMIT_DOING) {
+        return createError(
+          `WIP-Limit erreicht: Maximal ${WIP_LIMIT_DOING} Aufgaben in "In Progress" erlaubt.`
+        );
+      }
     }
 
     task.column = message.column;
