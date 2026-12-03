@@ -41,6 +41,7 @@ let onlineCount = 0;
 let reconnectDelay = RECONNECT_BASE_MS;
 let reconnectTimer = null;
 let feedbackTimer = null;
+let draggedCardId = null;
 
 /* ==========================================================================
    1. Verbindungsstatus & Benutzer-Rückmeldungen
@@ -99,6 +100,7 @@ function updateInteractiveState() {
   createBtn.disabled = !isConnected;
 
   for (const card of boardEl.querySelectorAll(".card")) {
+    card.draggable = isConnected;
     updateCardButtons(card, card.dataset.column);
   }
 }
@@ -153,6 +155,7 @@ function createCardElement(task) {
   card.className = "card";
   card.dataset.id = String(task.id);
   card.dataset.column = task.column;
+  card.draggable = isConnected;
 
   const titleEl = document.createElement("span");
   titleEl.className = "card-title";
@@ -524,6 +527,81 @@ boardEl.addEventListener("dblclick", (event) => {
   if (card) {
     startEditingTitle(card);
   }
+});
+
+/* ==========================================================================
+   5. HTML5 Drag & Drop (Karten per Maus zwischen Spalten verschieben, AP 9)
+   ========================================================================== */
+
+/**
+ * Entfernt die Drop-Markierung von allen Spalten.
+ */
+function clearDropHighlights() {
+  for (const colEl of boardEl.querySelectorAll(".column.is-drag-over")) {
+    colEl.classList.remove("is-drag-over");
+  }
+}
+
+boardEl.addEventListener("dragstart", (event) => {
+  const card = event.target.closest(".card");
+  // Während einer Titelbearbeitung oder ohne Verbindung kein Ziehen erlauben
+  if (!card || !isConnected || card.querySelector(".card-edit-input")) {
+    event.preventDefault();
+    return;
+  }
+
+  draggedCardId = Number(card.dataset.id);
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", card.dataset.id);
+  card.classList.add("is-dragging");
+});
+
+boardEl.addEventListener("dragend", () => {
+  draggedCardId = null;
+  for (const card of boardEl.querySelectorAll(".card.is-dragging")) {
+    card.classList.remove("is-dragging");
+  }
+  clearDropHighlights();
+});
+
+boardEl.addEventListener("dragover", (event) => {
+  const columnEl = event.target.closest(".column");
+  if (!columnEl || draggedCardId === null) return;
+
+  // preventDefault() signalisiert dem Browser, dass hier abgelegt werden darf
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+
+  clearDropHighlights();
+  columnEl.classList.add("is-drag-over");
+});
+
+boardEl.addEventListener("dragleave", (event) => {
+  const columnEl = event.target.closest(".column");
+  if (!columnEl) return;
+
+  // Nur entfernen, wenn der Mauszeiger die Spalte wirklich verlässt (nicht bei Kindelementen)
+  if (!columnEl.contains(event.relatedTarget)) {
+    columnEl.classList.remove("is-drag-over");
+  }
+});
+
+boardEl.addEventListener("drop", (event) => {
+  event.preventDefault();
+  clearDropHighlights();
+
+  const columnEl = event.target.closest(".column");
+  const targetColumn = columnEl?.querySelector("[data-spalte]")?.dataset.spalte;
+  const rawId = event.dataTransfer.getData("text/plain");
+  const id = Number(rawId || draggedCardId);
+  draggedCardId = null;
+
+  if (!targetColumn || !Number.isInteger(id)) return;
+
+  const card = boardEl.querySelector(`[data-id="${id}"]`);
+  if (!card || card.dataset.column === targetColumn) return;
+
+  sendCommand({ cmd: "move", id, column: targetColumn });
 });
 
 // Anwendung starten

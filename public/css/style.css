@@ -205,6 +205,13 @@ body {
   border-radius: var(--radius-md);
   padding: 0.9rem;
   min-height: 220px;
+  transition: outline-color 0.15s ease;
+}
+
+/* Zielspalte beim Ziehen einer Karte per Drag & Drop (AP 9) */
+.column.is-drag-over {
+  outline: 2px dashed var(--color-navy);
+  outline-offset: -2px;
 }
 
 .column-todo {
@@ -275,6 +282,15 @@ body {
   border-radius: var(--radius-sm);
   padding: 0.7rem 0.8rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card[draggable="true"] {
+  cursor: grab;
+}
+
+.card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
 }
 
 .card-title {
