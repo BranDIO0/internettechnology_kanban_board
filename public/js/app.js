@@ -114,10 +114,12 @@ function updateCardButtons(card, column) {
   const colIndex = COLUMNS.indexOf(column);
   const leftBtn = card.querySelector('[data-action="left"]');
   const rightBtn = card.querySelector('[data-action="right"]');
+  const editBtn = card.querySelector('[data-action="edit"]');
   const deleteBtn = card.querySelector('[data-action="delete"]');
 
   if (leftBtn) leftBtn.disabled = !isConnected || colIndex <= 0;
   if (rightBtn) rightBtn.disabled = !isConnected || colIndex >= COLUMNS.length - 1;
+  if (editBtn) editBtn.disabled = !isConnected;
   if (deleteBtn) deleteBtn.disabled = !isConnected;
 }
 
@@ -167,6 +169,14 @@ function createCardElement(task) {
   rightBtn.title = "Nach rechts verschieben";
   rightBtn.setAttribute("aria-label", "Nach rechts verschieben");
 
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "card-btn";
+  editBtn.dataset.action = "edit";
+  editBtn.textContent = "✎";
+  editBtn.title = "Titel bearbeiten";
+  editBtn.setAttribute("aria-label", "Titel bearbeiten");
+
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
   deleteBtn.className = "card-btn card-btn-delete";
@@ -175,7 +185,7 @@ function createCardElement(task) {
   deleteBtn.title = "Aufgabe löschen";
   deleteBtn.setAttribute("aria-label", "Aufgabe löschen");
 
-  actionsEl.append(leftBtn, rightBtn, deleteBtn);
+  actionsEl.append(leftBtn, rightBtn, editBtn, deleteBtn);
   card.append(titleEl, actionsEl);
 
   updateCardButtons(card, task.column);
@@ -242,6 +252,85 @@ function removeTaskCard(id) {
   updateCounts();
 }
 
+/**
+ * Aktualisiert gezielt nur den Titel einer bestehenden Karte ("renamed").
+ */
+function renameTaskCard(id, newTitle) {
+  const card = boardEl.querySelector(`[data-id="${id}"]`);
+  const titleEl = card?.querySelector(".card-title");
+  if (!titleEl) return;
+
+  // textContent schützt auch beim Umbenennen sicher vor XSS
+  titleEl.textContent = newTitle;
+}
+
+/**
+ * Öffnet ein Inline-Eingabefeld direkt in der Karte zum Umbenennen.
+ * Enter sendet den rename-Befehl an den Server, Escape oder Fokusverlust bricht ab.
+ */
+function startEditingTitle(card) {
+  if (!isConnected) return;
+  if (card.querySelector(".card-edit-input")) return;
+
+  const titleEl = card.querySelector(".card-title");
+  if (!titleEl) return;
+
+  const id = Number(card.dataset.id);
+  const currentTitle = titleEl.textContent;
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "card-edit-input";
+  input.maxLength = MAX_TITLE_LENGTH;
+  input.value = currentTitle;
+  input.setAttribute("aria-label", "Neuer Aufgabentitel");
+  input.title = "Enter zum Speichern, Escape zum Abbrechen";
+
+  titleEl.hidden = true;
+  card.prepend(input);
+  input.focus();
+  input.select();
+
+  let finished = false;
+  function finishEdit(shouldCommit) {
+    if (finished) return;
+    finished = true;
+
+    const nextTitle = input.value.trim();
+    input.remove();
+    titleEl.hidden = false;
+
+    if (!shouldCommit) return;
+
+    if (nextTitle.length === 0) {
+      showFeedback("Der Titel darf nicht leer sein.");
+      return;
+    }
+    if (nextTitle.length > MAX_TITLE_LENGTH) {
+      showFeedback(`Der Titel darf maximal ${MAX_TITLE_LENGTH} Zeichen lang sein.`);
+      return;
+    }
+    if (nextTitle === currentTitle) return;
+
+    clearFeedback();
+    sendCommand({ cmd: "rename", id, title: nextTitle });
+  }
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finishEdit(true);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      finishEdit(false);
+    }
+  });
+
+  input.addEventListener("blur", () => {
+    finishEdit(false);
+  });
+}
+
 /* ==========================================================================
    3. WebSocket-Verbindung, Nachrichten-Verteilung & Auto-Reconnect
    ========================================================================== */
@@ -290,6 +379,12 @@ function handleServerMessage(rawText) {
 
     case "deleted":
       removeTaskCard(msg.id);
+      break;
+
+    case "renamed":
+      if (typeof msg.title === "string") {
+        renameTaskCard(msg.id, msg.title);
+      }
       break;
 
     case "online":
@@ -392,6 +487,11 @@ boardEl.addEventListener("click", (event) => {
   const currentColumn = card.dataset.column;
   const action = button.dataset.action;
 
+  if (action === "edit") {
+    startEditingTitle(card);
+    return;
+  }
+
   if (action === "delete") {
     sendCommand({ cmd: "delete", id });
     return;
@@ -404,6 +504,17 @@ boardEl.addEventListener("click", (event) => {
   if (targetIndex < 0 || targetIndex >= COLUMNS.length) return;
 
   sendCommand({ cmd: "move", id, column: COLUMNS[targetIndex] });
+});
+
+// Komfort: Doppelklick auf den Kartentitel öffnet ebenfalls das Inline-Eingabefeld
+boardEl.addEventListener("dblclick", (event) => {
+  const titleEl = event.target.closest(".card-title");
+  if (!titleEl) return;
+
+  const card = titleEl.closest("[data-id]");
+  if (card) {
+    startEditingTitle(card);
+  }
 });
 
 // Anwendung starten

@@ -99,8 +99,10 @@ export function createBoard(initialState = null) {
         return handleMove(message);
       case "delete":
         return handleDelete(message);
+      case "rename":
+        return handleRename(message);
       default:
-        return createError("Unbekannter Befehl (cmd). Erlaubt sind: create, move, delete.");
+        return createError("Unbekannter Befehl (cmd). Erlaubt sind: create, move, delete, rename.");
     }
   }
 
@@ -179,6 +181,44 @@ export function createBoard(initialState = null) {
     return {
       type: "broadcast",
       payload: { cmd: "deleted", id: message.id, version },
+    };
+  }
+
+  /**
+   * Ändert den Titel einer bestehenden Aufgabe (Erweiterung: rename -> renamed).
+   */
+  function handleRename(message) {
+    if (!Number.isInteger(message.id)) {
+      return createError("Feld 'id' muss eine ganze Zahl sein.");
+    }
+    if (typeof message.title !== "string") {
+      return createError("Feld 'title' muss ein Text (String) sein.");
+    }
+
+    const title = message.title.trim();
+    if (title.length === 0) {
+      return createError("Der Titel darf nicht leer sein.");
+    }
+    if (title.length > MAX_TITLE_LENGTH) {
+      return createError(`Der Titel darf maximal ${MAX_TITLE_LENGTH} Zeichen lang sein.`);
+    }
+
+    const task = tasks.find((entry) => entry.id === message.id);
+    if (!task) {
+      return createError(`Aufgabe mit id ${message.id} wurde nicht gefunden.`);
+    }
+
+    // Bleibt der Titel unverändert, ist kein Broadcast nötig
+    if (task.title === title) {
+      return { type: "noop" };
+    }
+
+    task.title = title;
+    version += 1;
+
+    return {
+      type: "broadcast",
+      payload: { cmd: "renamed", id: task.id, title: task.title, version },
     };
   }
 

@@ -270,8 +270,27 @@ body {
   flex: 1;
   min-width: 0;
   font-size: 0.95rem;
+  cursor: text;
   /* Verhindert Überlauf bei langen Wörtern ohne Leerzeichen */
   overflow-wrap: anywhere;
+}
+
+/* Inline-Eingabefeld zum Bearbeiten eines Kartentitels (AP 7) */
+.card-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-navy);
+  border-radius: var(--radius-sm);
+}
+
+.card-edit-input:focus {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 1px;
 }
 
 .card-actions {
