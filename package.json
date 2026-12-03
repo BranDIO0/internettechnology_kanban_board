@@ -1,0 +1,16 @@
+{
+  "name": "labor02-kanban",
+  "version": "1.0.0",
+  "description": "Labor 2 – Kollaboratives Kanban-Board mit WebSockets",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test:protokoll": "node protokoll-test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
