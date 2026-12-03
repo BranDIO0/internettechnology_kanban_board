@@ -1,0 +1,342 @@
+/* ==========================================================================
+   public/css/style.css – Schlichtes, responsives Design nach dem KISS-Prinzip
+   ========================================================================== */
+
+:root {
+  --color-navy: #162c54;
+  --color-navy-hover: #214076;
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-border: #dce2ec;
+  --color-text: #1f2937;
+  --color-muted: #64748b;
+
+  /* Spalten-Akzente */
+  --col-todo-bg: #edf3fc;
+  --col-doing-bg: #fef7e6;
+  --col-done-bg: #eaf8ef;
+
+  /* Status- und Fehlerfarben */
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}
+
+/* Basis-Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   Header / Topbar
+   -------------------------------------------------------------------------- */
+.topbar {
+  background-color: var(--color-navy);
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-logo {
+  height: 44px;
+  width: auto;
+  background-color: #ffffff;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.brand-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+/* Verbindungsstatus im Header */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-warn);
+}
+
+.status-badge.is-connected .status-dot {
+  background-color: var(--color-ok);
+}
+
+.status-badge.is-connecting .status-dot {
+  background-color: var(--color-warn);
+}
+
+.status-badge.is-disconnected .status-dot {
+  background-color: var(--color-error);
+}
+
+/* --------------------------------------------------------------------------
+   Hauptbereich & Formular
+   -------------------------------------------------------------------------- */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+.create-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.create-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.create-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.create-input:focus {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 1px;
+}
+
+.create-btn {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-navy);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.create-btn:hover:not(:disabled) {
+  background-color: var(--color-navy-hover);
+}
+
+.create-btn:disabled,
+.create-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Fehlermeldungs- / Hinweis-Banner */
+.feedback {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-error-border);
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Kanban-Board (3 Spalten per CSS Grid)
+   -------------------------------------------------------------------------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.column {
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  min-height: 220px;
+}
+
+.column-todo {
+  background-color: var(--col-todo-bg);
+}
+
+.column-doing {
+  background-color: var(--col-doing-bg);
+}
+
+.column-done {
+  background-color: var(--col-done-bg);
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.column-count {
+  min-width: 1.65rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Liste der Karten innerhalb einer Spalte */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* --------------------------------------------------------------------------
+   Einzelne Aufgabenkarte & Aktionsbuttons
+   -------------------------------------------------------------------------- */
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.8rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  /* Verhindert Überlauf bei langen Wörtern ohne Leerzeichen */
+  overflow-wrap: anywhere;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.card-btn {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.card-btn:hover:not(:disabled) {
+  background-color: var(--color-bg);
+  border-color: var(--color-muted);
+}
+
+.card-btn-delete {
+  color: var(--color-error);
+  border-color: var(--color-error-border);
+}
+
+.card-btn-delete:hover:not(:disabled) {
+  background-color: var(--color-error-bg);
+  border-color: var(--color-error);
+}
+
+.card-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Ansicht: auf Smartphones Spalten untereinander
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .column {
+    min-height: auto;
+  }
+
+  .create-form {
+    flex-wrap: wrap;
+  }
+
+  .create-label {
+    width: 100%;
+  }
+
+  .brand-logo {
+    height: 36px;
+  }
+}
